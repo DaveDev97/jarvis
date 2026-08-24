@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import projects, query, voice
+from app.api import documents, edits, projects, query, voice
 from app.services.project_manager import manager
 
 app = FastAPI(title="JARVIS PM Assistant", version="0.1.0")
@@ -16,6 +16,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(documents.router)
+app.include_router(edits.router)
 app.include_router(projects.router)
 app.include_router(query.router)
 app.include_router(voice.router)

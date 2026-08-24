@@ -15,13 +15,13 @@ const statusColor: Record<string, string> = {
 
 export function ProjectDashboard({ projects, activeId, onSelect, onRefresh }: Props) {
   return (
-    <aside className="w-72 shrink-0 h-full bg-jarvis-panel/60 border-r border-jarvis-cyan/20 flex flex-col">
-      <div className="p-4 flex items-center justify-between border-b border-jarvis-cyan/20">
-        <h2 className="text-jarvis-cyan font-semibold tracking-wide">PROGETTI</h2>
+    <aside className="w-80 shrink-0 h-full bg-gradient-to-b from-jarvis-panel/80 to-jarvis-panel/40 border-r border-jarvis-cyan/30 flex flex-col backdrop-blur-sm">
+      <div className="p-5 flex items-center justify-between border-b border-jarvis-cyan/30">
+        <h2 className="text-jarvis-cyan font-bold tracking-[0.15em] text-sm">PROGETTI</h2>
         <button
           onClick={onRefresh}
           title="Ri-scansiona le cartelle"
-          className="text-jarvis-cyan/70 hover:text-jarvis-cyan text-sm"
+          className="text-jarvis-cyan/70 hover:text-jarvis-cyan transition-colors text-lg hover:rotate-180 transition-transform duration-500"
         >
           ⟳
         </button>
@@ -29,11 +29,17 @@ export function ProjectDashboard({ projects, activeId, onSelect, onRefresh }: Pr
 
       <button
         onClick={() => onSelect(null)}
-        className={`px-4 py-3 text-left text-sm border-b border-jarvis-cyan/10 ${
-          activeId === null ? "bg-jarvis-cyan/10 text-jarvis-cyan" : "text-jarvis-cyan/70"
+        className={`px-5 py-4 text-left text-sm border-b border-jarvis-cyan/10 transition-all ${
+          activeId === null
+            ? "bg-jarvis-cyan/20 text-jarvis-cyan border-l-4 border-l-jarvis-cyan"
+            : "text-jarvis-cyan/70 hover:bg-jarvis-cyan/5"
         }`}
       >
-        ★ Tutti i progetti (cross-project)
+        <div className="flex items-center gap-2">
+          <span className="text-base">★</span>
+          <span className="font-medium">Tutti i progetti</span>
+        </div>
+        <div className="text-xs text-jarvis-cyan/50 mt-1">Vista cross-project</div>
       </button>
 
       <div className="flex-1 overflow-y-auto">
@@ -46,21 +52,34 @@ export function ProjectDashboard({ projects, activeId, onSelect, onRefresh }: Pr
           <button
             key={p.id}
             onClick={() => onSelect(p.id)}
-            className={`w-full text-left p-4 border-b border-jarvis-cyan/10 hover:bg-jarvis-cyan/5 ${
-              activeId === p.id ? "bg-jarvis-cyan/10" : ""
+            className={`w-full text-left p-5 border-b border-jarvis-cyan/10 transition-all ${
+              activeId === p.id
+                ? "bg-jarvis-cyan/20 border-l-4 border-l-jarvis-cyan shadow-lg shadow-jarvis-cyan/10"
+                : "hover:bg-jarvis-cyan/5 border-l-4 border-l-transparent"
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-jarvis-cyan">{p.name}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded ${statusColor[p.status] ?? ""}`}>
+            <div className="flex items-center justify-between mb-2">
+              <span className={`font-semibold ${activeId === p.id ? "text-jarvis-cyan" : "text-jarvis-cyan/90"}`}>
+                {p.name}
+              </span>
+              <span className={`text-[10px] px-2 py-1 rounded font-medium ${statusColor[p.status] ?? ""}`}>
                 {p.status}
               </span>
             </div>
-            <div className="mt-2 flex gap-3 text-xs text-jarvis-cyan/60">
-              <span>{p.doc_count} doc</span>
-              <span>{p.todo_count} TODO</span>
+            <div className="flex gap-4 text-xs">
+              <div className="flex items-center gap-1">
+                <span className="text-jarvis-cyan/40">📄</span>
+                <span className="text-jarvis-cyan/60">{p.doc_count}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-jarvis-cyan/40">✓</span>
+                <span className="text-jarvis-cyan/60">{p.todo_count}</span>
+              </div>
               {p.priority_count > 0 && (
-                <span className="text-red-400">{p.priority_count} prio</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-red-400">!</span>
+                  <span className="text-red-400 font-semibold">{p.priority_count}</span>
+                </div>
               )}
             </div>
           </button>

@@ -30,6 +30,21 @@ export interface QueryResponse {
   sources: string[];
 }
 
+export interface ProposeEditResponse {
+  project_id: string;
+  file: string;
+  original: string;
+  proposed: string;
+  diff: string;
+  summary: string;
+}
+
+export interface ApplyEditResponse {
+  success: boolean;
+  message: string;
+  commit_sha: string | null;
+}
+
 const BASE = ""; // stessa origine (proxy Vite) o file:// -> useremo path relativi
 
 async function j<T>(res: Response): Promise<T> {
@@ -75,4 +90,21 @@ export const api = {
       body: fd,
     }).then((r) => j<{ text: string }>(r));
   },
+
+  proposeEdit: (projectId: string, file: string, proposed: string, summary: string) =>
+    fetch(
+      `${BASE}/api/edits/propose?project_id=${encodeURIComponent(
+        projectId
+      )}&file=${encodeURIComponent(file)}&proposed=${encodeURIComponent(
+        proposed
+      )}&summary=${encodeURIComponent(summary)}`,
+      { method: "POST" }
+    ).then((r) => j<ProposeEditResponse>(r)),
+
+  applyEdit: (projectId: string, file: string, proposed: string) =>
+    fetch(`${BASE}/api/edits/apply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, file, proposed }),
+    }).then((r) => j<ApplyEditResponse>(r)),
 };

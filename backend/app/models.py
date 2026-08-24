@@ -49,3 +49,18 @@ class ApplyEditRequest(BaseModel):
     project_id: str
     file: str
     proposed: str
+
+
+class ProposeEditResponse(BaseModel):
+    project_id: str
+    file: str
+    original: str
+    proposed: str
+    diff: str
+    summary: str
+
+
+class ApplyEditResponse(BaseModel):
+    success: bool
+    message: str
+    commit_sha: str | None = None

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, Project } from "./lib/api";
 import { ProjectDashboard } from "./components/ProjectDashboard";
+import { ProjectDetail } from "./components/ProjectDetail";
 import { JarvisVoice } from "./components/JarvisVoice";
 import { ChatPanel } from "./components/ChatPanel";
 
@@ -57,18 +58,26 @@ export default function App() {
           </div>
         </header>
 
-        {/* Corpo: voce a sinistra, chat a destra */}
+        {/* Corpo: condizionale dettaglio progetto vs voce+chat */}
         <div className="flex-1 flex min-h-0">
-          <section className="flex-1 flex items-center justify-center border-r border-jarvis-cyan/10">
-            <JarvisVoice onTranscript={setVoiceText} />
-          </section>
-          <section className="w-[440px] flex flex-col min-h-0">
-            <ChatPanel
-              projectId={activeId}
-              pendingVoice={voiceText}
-              onConsumeVoice={() => setVoiceText(null)}
-            />
-          </section>
+          {activeId ? (
+            <section className="flex-1 overflow-hidden">
+              <ProjectDetail projectId={activeId} onClose={() => setActiveId(null)} />
+            </section>
+          ) : (
+            <>
+              <section className="flex-1 flex items-center justify-center border-r border-jarvis-cyan/10">
+                <JarvisVoice onTranscript={setVoiceText} />
+              </section>
+              <section className="w-[500px] flex flex-col min-h-0">
+                <ChatPanel
+                  projectId={activeId}
+                  pendingVoice={voiceText}
+                  onConsumeVoice={() => setVoiceText(null)}
+                />
+              </section>
+            </>
+          )}
         </div>
       </main>
     </div>
