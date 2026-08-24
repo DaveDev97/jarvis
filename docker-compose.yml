@@ -1,0 +1,34 @@
+# ====================================================================
+#  JARVIS - stack di TEST in Docker (Linux, headless)
+#  Testa: backend FastAPI + ingestion MD + RAG + UI nel browser.
+#  NON testa: installer PowerShell, shell Electron, engine LLM locale
+#  (nel container JARVIS gira in modalita' fallback -> mostra estratti).
+#
+#  Uso:
+#    docker compose up --build
+#    -> apri http://localhost:5173  nel browser
+#
+#  I tuoi progetti: monta la tua cartella al posto di ./sample-projects
+#  (vedi la riga "volumes" del servizio backend).
+# ====================================================================
+services:
+  backend:
+    build: ./backend
+    environment:
+      # Dentro il container i progetti sono in /projects
+      PROJECTS_ROOT: /projects
+      USE_LOCAL_LLM: "false"
+    volumes:
+      # Sostituisci ./sample-projects con la TUA cartella progetti per provarla
+      - ./sample-projects:/projects:ro
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_PROXY: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend

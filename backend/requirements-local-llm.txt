@@ -1,0 +1,4 @@
+# JARVIS backend - OPTIONAL local LLM extra (offline reasoning)
+# Install with:  .venv\Scripts\pip install -r requirements-local-llm.txt
+# Then place a GGUF model in backend/models/ and set LLAMA_MODEL_PATH in .env
+llama-cpp-python>=0.2.70

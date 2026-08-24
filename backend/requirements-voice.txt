@@ -1,0 +1,3 @@
+# JARVIS backend - OPTIONAL voice extra (heavy: pulls torch)
+# Install with:  .venv\Scripts\pip install -r requirements-voice.txt
+openai-whisper>=20231117

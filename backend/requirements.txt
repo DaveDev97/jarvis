@@ -1,0 +1,10 @@
+# JARVIS backend - core dependencies (light, reliable install)
+# Nessuna API key richiesta: il reasoning "buono" passa dalla CLI di Claude Code
+# (claude -p) e/o dall'LLM locale. Vedi requirements-local-llm.txt per Llama.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+pydantic-settings>=2.2
+python-multipart>=0.0.9
+watchdog>=4.0
+markitdown>=0.0.1a2
