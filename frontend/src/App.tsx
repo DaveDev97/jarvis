@@ -11,6 +11,7 @@ export default function App() {
   const [voiceText, setVoiceText] = useState<string | null>(null);
   const [engine, setEngine] = useState<{ llama_local: boolean; claude_cli: boolean } | null>(null);
   const [online, setOnline] = useState<boolean | null>(null);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
 
   async function load() {
     try {
@@ -48,13 +49,24 @@ export default function App() {
         {/* Header */}
         <header className="h-12 flex items-center justify-between px-6 border-b border-jarvis-cyan/20">
           <h1 className="tracking-[0.3em] text-jarvis-cyan font-light">J A R V I S</h1>
-          <div className="flex items-center gap-3 text-[11px] text-jarvis-cyan/60">
+          <div className="flex items-center gap-4 text-[11px] text-jarvis-cyan/60">
             <span>{online === false ? "⛔ backend offline" : "● backend"}</span>
             {engine && (
               <span>
                 engine: {engine.claude_cli ? "Claude Code" : engine.llama_local ? "Llama" : "fallback"}
               </span>
             )}
+            <button
+              onClick={() => setTtsEnabled(!ttsEnabled)}
+              className={`px-3 py-1 rounded text-xs transition-all ${
+                ttsEnabled
+                  ? "bg-jarvis-cyan/20 text-jarvis-cyan border border-jarvis-cyan/40"
+                  : "bg-gray-700 text-gray-400 border border-gray-600"
+              }`}
+              title={ttsEnabled ? "Disattiva sintesi vocale" : "Attiva sintesi vocale"}
+            >
+              🔊 {ttsEnabled ? "ON" : "OFF"}
+            </button>
           </div>
         </header>
 
@@ -74,6 +86,7 @@ export default function App() {
                   projectId={activeId}
                   pendingVoice={voiceText}
                   onConsumeVoice={() => setVoiceText(null)}
+                  ttsEnabled={ttsEnabled}
                 />
               </section>
             </>

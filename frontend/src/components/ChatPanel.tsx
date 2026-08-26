@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, QueryResponse, ProposeEditResponse } from "../lib/api";
 import { DiffModal } from "./DiffModal";
+import { useTTS } from "../hooks/useTTS";
 
 interface Msg {
   role: "user" | "jarvis";
@@ -13,14 +14,16 @@ interface Props {
   projectId: string | null;
   pendingVoice: string | null;
   onConsumeVoice: () => void;
+  ttsEnabled: boolean;
 }
 
-export function ChatPanel({ projectId, pendingVoice, onConsumeVoice }: Props) {
+export function ChatPanel({ projectId, pendingVoice, onConsumeVoice, ttsEnabled }: Props) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingEdit, setPendingEdit] = useState<ProposeEditResponse | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const { speak, speaking } = useTTS({ enabled: ttsEnabled });
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -43,10 +46,18 @@ export function ChatPanel({ projectId, pendingVoice, onConsumeVoice }: Props) {
     setBusy(true);
     try {
       const res: any = await api.query(q, projectId);
-      setMessages((m) => [
-        ...m,
-        { role: "jarvis", text: res.answer, model: res.model, sources: res.sources },
-      ]);
+      const jarvisMsg: Msg = {
+        role: "jarvis" as const,
+        text: res.answer,
+        model: res.model,
+        sources: res.sources,
+      };
+      setMessages((m) => [...m, jarvisMsg]);
+
+      // Leggi la risposta ad alta voce se TTS attivo
+      if (ttsEnabled && res.answer) {
+        speak(res.answer);
+      }
 
       // Se l'LLM ha proposto un'azione, la gestiamo
       if (res.action) {
@@ -202,6 +213,14 @@ export function ChatPanel({ projectId, pendingVoice, onConsumeVoice }: Props) {
                 <span className="w-2 h-2 bg-jarvis-cyan rounded-full animate-pulse delay-150" />
               </div>
               <span className="text-jarvis-cyan/70 text-sm">JARVIS sta pensando...</span>
+            </div>
+          </div>
+        )}
+        {speaking && !busy && (
+          <div className="flex justify-start">
+            <div className="bg-jarvis-cyan/10 border border-jarvis-cyan/30 rounded-2xl px-5 py-3 flex items-center gap-3">
+              <span className="text-lg animate-pulse">🔊</span>
+              <span className="text-jarvis-cyan/80 text-sm">JARVIS sta parlando...</span>
             </div>
           </div>
         )}
